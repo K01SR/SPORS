@@ -23,10 +23,18 @@ import com.sih.apkaris.R
 import java.nio.charset.Charset
 import java.util.*
 
-@SuppressLint("MissingPermission") // Permissions are checked in MainActivity before starting
+@SuppressLint("MissingPermission") // Permissions are checked before starting the service
 class BeaconService : Service() {
 
     private val TAG = "BeaconService"
+
+    // --- FIX: Added variable to store the original Bluetooth name ---
+    private var originalBluetoothName: String? = null
+
+    companion object {
+        val SERVICE_UUID: ParcelUuid = ParcelUuid.fromString("0000ABCD-0000-1000-8000-00805F9B34FB")
+        const val MANUFACTURER_ID = 0x5349 // Represents 'SI'
+    }
 
     private val bluetoothAdapter: BluetoothAdapter? by lazy {
         (getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
@@ -34,16 +42,28 @@ class BeaconService : Service() {
 
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
-            Log.d(TAG, "BLE advertising started successfully.")
+            Log.d(TAG, "✅ BLE advertising started successfully.")
         }
         override fun onStartFailure(errorCode: Int) {
-            Log.e(TAG, "BLE advertising onStartFailure: $errorCode")
+            Log.e(TAG, "❌ BLE advertising onStartFailure: $errorCode")
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val deviceId = getDeviceUniqueId()
-        val beaconName = "TEAM_SIH_$deviceId"
+
+        // --- FIX: Temporarily change the device's Bluetooth name ---
+        try {
+            if (bluetoothAdapter != null && originalBluetoothName == null) {
+                originalBluetoothName = bluetoothAdapter!!.name // Save the original name
+                val tempName = "SPORS_$deviceId"
+                bluetoothAdapter!!.name = tempName // Set the new temporary name
+                Log.d(TAG, "Temporarily changed Bluetooth name to: $tempName")
+            }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Missing BLUETOOTH_CONNECT permission to change device name.", e)
+        }
+        // --- End of name change logic ---
 
         createNotificationChannel()
 
@@ -52,19 +72,19 @@ class BeaconService : Service() {
 
         val notification = NotificationCompat.Builder(this, "BeaconChannel")
             .setContentTitle("SPORS Beacon Active")
-            .setContentText("Broadcasting as: $beaconName")
+            .setContentText("Broadcasting device ID: $deviceId")
             .setSmallIcon(R.drawable.ic_beacon)
             .setContentIntent(pendingIntent)
             .build()
 
         startForeground(1, notification)
 
-        startBeaconing(beaconName)
+        startBeaconing()
 
         return START_STICKY
     }
 
-    private fun startBeaconing(beaconName: String) {
+    private fun startBeaconing() {
         if (bluetoothAdapter?.isEnabled != true) {
             Log.e(TAG, "Bluetooth is not enabled. Cannot start beacon.")
             stopSelf()
@@ -84,10 +104,12 @@ class BeaconService : Service() {
             .setConnectable(false)
             .build()
 
-        val serviceUuid = ParcelUuid.fromString("0000FEAA-0000-1000-8000-00805F9B34FB")
+        val deviceIdBytes = getDeviceUniqueId().toByteArray(Charset.forName("UTF-8"))
+
         val data = AdvertiseData.Builder()
-            .addServiceData(serviceUuid, beaconName.toByteArray(Charset.forName("UTF-8")))
-            .setIncludeDeviceName(false)
+            .addServiceUuid(SERVICE_UUID)
+            .addManufacturerData(MANUFACTURER_ID, deviceIdBytes)
+            .setIncludeDeviceName(false) // Device name is now the system name
             .build()
 
         advertiser.startAdvertising(settings, data, advertiseCallback)
@@ -95,12 +117,29 @@ class BeaconService : Service() {
 
     @SuppressLint("HardwareIds")
     private fun getDeviceUniqueId(): String {
-        return Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "UNKNOWN_DEVICE"
+        val prefs = getSharedPreferences("com.sih.apkaris.prefs", Context.MODE_PRIVATE)
+        return prefs.getString("CUSTOM_DEVICE_ID", null)
+            ?: Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+            ?: "UNKNOWN_DEVICE"
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        // Stop advertising first
         bluetoothAdapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
+
+        // --- FIX: Restore the original Bluetooth name when the service is destroyed ---
+        try {
+            if (originalBluetoothName != null) {
+                bluetoothAdapter?.name = originalBluetoothName
+                Log.d(TAG, "Restored original Bluetooth name to: $originalBluetoothName")
+                originalBluetoothName = null // Clear the stored name
+            }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Missing BLUETOOTH_CONNECT permission to restore device name.", e)
+        }
+        // --- End of name restore logic ---
+
         Log.d(TAG, "Beacon service destroyed and advertising stopped.")
     }
 

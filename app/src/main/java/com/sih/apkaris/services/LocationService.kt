@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.bluetooth.le.ScanFilter // Import ScanFilter
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
@@ -28,6 +29,7 @@ import java.util.*
 
 class LocationService : Service() {
 
+    // ... (Companion object and other properties remain the same)
     companion object {
         const val ACTION_DEVICES_UPDATE = "com.sih.apkaris.services.ACTION_DEVICES_UPDATE"
         const val EXTRA_DEVICES = "com.sih.apkaris.services.EXTRA_DEVICES"
@@ -43,13 +45,20 @@ class LocationService : Service() {
     private lateinit var scanner: BluetoothScanner
     private val sendIntervalMs = 5000L
 
+
     override fun onCreate() {
         super.onCreate()
         fused = LocationServices.getFusedLocationProviderClient(this)
         scanner = BluetoothScanner(this)
         createChannelAndForeground()
         startLocationUpdates()
-        scanner.startScanning()
+
+        // FIX: Create a hardware filter to scan only for our app's Service UUID.
+        val scanFilter = ScanFilter.Builder()
+            .setServiceUuid(BeaconService.SERVICE_UUID)
+            .build()
+        scanner.startScanning(listOf(scanFilter)) // Pass the filter to the scanner
+
         startSendLoop()
     }
 
@@ -57,20 +66,18 @@ class LocationService : Service() {
         scope.launch {
             while (isActive) {
                 try {
-                    // 1. Get a snapshot of ALL nearby devices
-                    val allNearbyDevices = scanner.snapshotNearby()
+                    // 1. Get a snapshot of devices that are ALREADY filtered by hardware.
+                    val filteredDevices = scanner.snapshotNearby()
 
-                    // 2. Filter devices to only include ones with required name prefix
-                    val filteredDevices = allNearbyDevices.filter { device ->
-                        device.name?.startsWith("SIH_TEAM_SAPPHIRE") == true
-                    }
+                    // 2. The old manual filtering logic is no longer needed and has been removed.
 
                     // 3. Send the filtered list to the UI
                     broadcastDevices(ArrayList(filteredDevices))
 
                     // 4. Map filtered list into NearbyDevice objects
                     val nearbyPayload = filteredDevices.map { device ->
-                        NearbyDevice(id = device.address, rssi = device.rssi)
+                        // FIX: Send the customId from the beacon, not its MAC address.
+                        NearbyDevice(id = device.customId, rssi = device.rssi)
                     }
 
                     val loc = lastLocation
@@ -78,13 +85,20 @@ class LocationService : Service() {
                         deviceId = getDeviceUniqueId(),
                         latitude = loc?.latitude,
                         longitude = loc?.longitude,
-                        timestamp = getTimestampISO8601(),
+                        timestamp = getTimestampISO8DOT1(),
                         nearby = nearbyPayload
                     )
 
+                    // Log if we found devices
+                    if (nearbyPayload.isNotEmpty()) {
+                        Logger.d("Found ${nearbyPayload.size} nearby SPORS device(s).")
+                    }
+
                     val response = RetrofitClient.instance.updateLocation(request)
                     if (response.isSuccessful) {
-                        Logger.d("Location and ${nearbyPayload.size} nearby devices updated successfully")
+                        if (nearbyPayload.isNotEmpty()) {
+                            Logger.d("Location and ${nearbyPayload.size} nearby devices updated successfully")
+                        }
                     } else {
                         Logger.e("Location update failed: ${response.errorBody()?.string()}")
                     }
@@ -96,6 +110,7 @@ class LocationService : Service() {
         }
     }
 
+    // ... (The rest of LocationService.kt remains the same)
     private fun createChannelAndForeground() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NotificationManager::class.java)
@@ -132,7 +147,7 @@ class LocationService : Service() {
         }, null)
     }
 
-    private fun getTimestampISO8601(): String {
+    private fun getTimestampISO8DOT1(): String {
         val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
         sdf.timeZone = TimeZone.getTimeZone("UTC")
         return sdf.format(Date())
