@@ -4,20 +4,19 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
 // --- Data Models ---
 
-// Represents a single point in the location history from the 'data' array
 data class TrackPoint(
     val latitude: String,
     val longitude: String,
     val timestamp: String
 )
 
-// The response model for the /getlocation endpoint
 data class DeviceHistoryResponse(
     val success: Boolean,
     val data: List<TrackPoint>?,
@@ -36,7 +35,6 @@ data class LoginRequest(
     val password: String
 )
 
-// Added `nearby` parameter to support broadcasting nearby scanned devices
 data class LocationUpdateRequest(
     val deviceId: String,
     val latitude: Double?,
@@ -56,6 +54,7 @@ data class AddFamilyRequest(
     val name: String,
     val email: String
 )
+
 data class User(val devices: List<Device>)
 
 data class Device(
@@ -70,54 +69,47 @@ data class GenericResponse(
     val message: String
 )
 
-// Model for nearby scanned devices
 data class NearbyDevice(
     val id: String,
     val rssi: Int
 )
 
+// Family member with MongoDB ID
+data class FamilyMember(
+    val _id: String,
+    val name: String,
+    val email: String
+)
+
+// Response model for the list of family members
+data class FamilyListResponse(
+    val success: Boolean,
+    val family: List<FamilyMember>?,
+    val message: String?,
+    val count: Int? = null
+)
 
 // --- API Interface ---
-//interface ApiService {
-//    @POST("register")
-//    suspend fun registerUser(@Body request: RegisterRequest): Response<GenericResponse>
-//
-//    @POST("login")
-//    suspend fun loginUser(@Body request: LoginRequest): Response<LoginResponse>
-//
-//    @POST("storeLocation")
-//    suspend fun updateLocation(@Body request: LocationUpdateRequest): Response<GenericResponse>
-//
-//    @POST("reportlost/{deviceId}")
-//    suspend fun reportLostDevice(@Path("deviceId") deviceId: String): Response<GenericResponse>
-//
-//    @GET("getlocation/{deviceId}")
-//    suspend fun getDeviceLocationHistory(@Path("deviceId") deviceId: String): Response<DeviceHistoryResponse>
-//}
 interface ApiService {
-    @POST("api/auth/register")
+    @POST("register")
     suspend fun registerUser(@Body request: RegisterRequest): Response<GenericResponse>
 
-    @POST("api/auth/login")
+    @POST("login")
     suspend fun loginUser(@Body request: LoginRequest): Response<LoginResponse>
 
-    @POST("api/location/storeLocation")
+    @POST("storeLocation")
     suspend fun updateLocation(@Body request: LocationUpdateRequest): Response<GenericResponse>
 
-//    @POST("/api/device/addFamily")
-//    suspend fun addFamilyMember(@Body request: AddFamilyRequest): Response<GenericResponse>
-
-    @POST("api/location/reportlost/{deviceId}")
+    @POST("reportlost/{deviceId}")
     suspend fun reportLostDevice(@Path("deviceId") deviceId: String): Response<GenericResponse>
 
-    @GET("api/location/getlocation/{deviceId}")
+    @GET("getlocation/{deviceId}")
     suspend fun getDeviceLocationHistory(@Path("deviceId") deviceId: String): Response<DeviceHistoryResponse>
 }
 
 // --- Retrofit Singleton Client ---
 object RetrofitClient {
-//    private const val BASE_URL = "https://phone-lost-and-found.vercel.app/"
-    private const val BASE_URL = "https://backend-psi-one-83.vercel.app/"
+    private const val BASE_URL = "https://phone-lost-and-found.vercel.app/"
     val instance: ApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
