@@ -52,6 +52,10 @@ data class LoginResponse(
     val message: String?
 )
 
+data class AddFamilyRequest(
+    val name: String,
+    val email: String
+)
 data class User(val devices: List<Device>)
 
 data class Device(

@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
     fun showLoginFragment() {
         navigateTo(LoginFragment(), addToBackStack = false)
     }
@@ -76,6 +77,8 @@ class MainActivity : AppCompatActivity() {
     fun showForgotPasswordFragment() = navigateTo(ForgotPasswordFragment())
     fun showVerificationFragment() = navigateTo(VerificationFragment())
     fun showCreateNewPasswordFragment() = navigateTo(CreateNewPasswordFragment())
+    fun showAddFamilyFragment() = navigateTo(AddFamilyFragment())
+
 
     fun showHomeUI() {
         showHomeFragment(addToBackStack = false)
