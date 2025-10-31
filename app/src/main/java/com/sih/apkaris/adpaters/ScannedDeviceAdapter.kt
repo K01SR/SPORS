@@ -12,7 +12,8 @@ class ScannedDeviceAdapter(private var devices: List<ScannedDevice>) :
     inner class DeviceViewHolder(val binding: ListItemScannedDeviceBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(device: ScannedDevice) {
-            binding.tvDeviceName.text = device.name ?: "Unknown Device"
+            // FIX: Changed 'device.name' to 'device.customId' to match the updated ScannedDevice data class.
+            binding.tvDeviceName.text = "Device ID: ${device.customId}"
             binding.tvDeviceDetails.text = "Address: ${device.address}, RSSI: ${device.rssi}"
         }
     }
