@@ -78,26 +78,46 @@ data class NearbyDevice(
 
 
 // --- API Interface ---
+//interface ApiService {
+//    @POST("register")
+//    suspend fun registerUser(@Body request: RegisterRequest): Response<GenericResponse>
+//
+//    @POST("login")
+//    suspend fun loginUser(@Body request: LoginRequest): Response<LoginResponse>
+//
+//    @POST("storeLocation")
+//    suspend fun updateLocation(@Body request: LocationUpdateRequest): Response<GenericResponse>
+//
+//    @POST("reportlost/{deviceId}")
+//    suspend fun reportLostDevice(@Path("deviceId") deviceId: String): Response<GenericResponse>
+//
+//    @GET("getlocation/{deviceId}")
+//    suspend fun getDeviceLocationHistory(@Path("deviceId") deviceId: String): Response<DeviceHistoryResponse>
+//}
 interface ApiService {
-    @POST("register")
+    @POST("api/auth/register")
     suspend fun registerUser(@Body request: RegisterRequest): Response<GenericResponse>
 
-    @POST("login")
+    @POST("api/auth/login")
     suspend fun loginUser(@Body request: LoginRequest): Response<LoginResponse>
 
-    @POST("storeLocation")
+    @POST("api/location/storeLocation")
     suspend fun updateLocation(@Body request: LocationUpdateRequest): Response<GenericResponse>
 
-    @POST("reportlost/{deviceId}")
+//    @POST("/api/device/addFamily")
+//    suspend fun addFamilyMember(@Body request: AddFamilyRequest): Response<GenericResponse>
+
+    @POST("api/location/reportlost/{deviceId}")
     suspend fun reportLostDevice(@Path("deviceId") deviceId: String): Response<GenericResponse>
 
-    @GET("getlocation/{deviceId}")
+    @GET("api/location/getlocation/{deviceId}")
     suspend fun getDeviceLocationHistory(@Path("deviceId") deviceId: String): Response<DeviceHistoryResponse>
 }
 
 // --- Retrofit Singleton Client ---
 object RetrofitClient {
-    private const val BASE_URL = "https://phone-lost-and-found.vercel.app/"
+//    private const val BASE_URL = "https://phone-lost-and-found.vercel.app/"
+    private const val BASE_URL = "https://backend-psi-one-83.vercel.app/"
     val instance: ApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)

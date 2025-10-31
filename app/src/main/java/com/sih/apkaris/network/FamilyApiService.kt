@@ -7,7 +7,7 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface FamilyApiService {
-    @POST("addFamily")
+    @POST("/api/device/addFamily")
     suspend fun addFamilyMember(@Body request: AddFamilyRequest): Response<GenericResponse>
 }
 
