@@ -82,8 +82,9 @@
         <Button
             android:id="@+id/button_report_lost"
             style="@style/MyPrimaryButton"
-            android:layout_marginTop="48dp"
+            android:layout_marginTop="0dp"
             android:text="Report Lost Device"
+            android:visibility="gone"
             android:textColor="#FFFFFF"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
