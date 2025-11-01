@@ -13,4 +13,8 @@
     <string name="ble_hint">Tap the icon to start/stop beaconing &amp; location emission. Make sure Bluetooth &amp; Location are enabled and permissions granted.</string>
     <string name="google_maps_key">AIzaSyAOVYRIgupAurZup5y1PRh8Ismb1A3lLao</string>
 
+    <string name="risk_channel_name">Risk Alerts</string>
+    <string name="risk_channel_desc">Notifications for when you enter a high-risk area</string>
+    <string name="risk_alert_title">High-Risk Area Alert</string>
+    <string name="risk_alert_body">Caution: You are in an area with a risk score of %1$s</string>
 </resources>
