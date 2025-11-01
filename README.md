@@ -22,8 +22,6 @@ SPORS permanently binds each device’s **hardware identifiers** (IMEI + Serial 
 * Creates an immutable, cryptographically anchored proof of ownership.
 * Enables instant legal and law enforcement verification.
 
----
-
 ### **2. The People-Powered Network (Offline BLE Tracking)**
 
 SPORS operates a **nationwide, crowd-based recovery network** that functions even when the phone is offline.
@@ -34,8 +32,6 @@ SPORS operates a **nationwide, crowd-based recovery network** that functions eve
 
 Every user becomes part of an encrypted, anonymous search grid.
 
----
-
 ### **3. The Black Market Killer (Secure Resale)**
 
 SPORS dismantles stolen-phone commerce through identity-secured resale validation.
@@ -43,11 +39,9 @@ SPORS dismantles stolen-phone commerce through identity-secured resale validatio
 * Buyers scan devices using the SPORS app to verify authenticity:
 
   * `STATUS: VERIFIED`
-  * `STATUS: STOLEN - DO NOT BUY`
+  * `STATUS: STOLEN – DO NOT BUY`
 * Ownership transfer requires **Aadhaar OTP authorization**, ensuring a verified digital handover.
 * Effectively collapses the stolen-device resale market by eliminating unverified activation paths.
-
----
 
 ### **4. The AI-Powered Shield (Predictive Theft Prevention)**
 
@@ -57,7 +51,7 @@ SPORS includes an **AI microservice** that performs real-time theft risk assessm
 * The model, trained on crime and environmental datasets, returns a **risk score**.
 * Users receive proactive alerts when entering statistically high-risk zones.
 
-This converts SPORS from a recovery tool into an anticipatory defense layer.
+This converts SPORS from a recovery tool into an **anticipatory defense layer**.
 
 ---
 
@@ -70,7 +64,7 @@ This converts SPORS from a recovery tool into an anticipatory defense layer.
 | **Database**               | MongoDB                    |
 | **AI Microservice**        | Python (FastAPI)           |
 | **Communication Protocol** | Bluetooth Low Energy (BLE) |
-| **Web Interface**          | React.js + Tailwind CSS    |
+| **Web Interface**          | Rest.js + Tailwind CSS     |
 
 ---
 
@@ -96,6 +90,7 @@ Provides risk estimation for a given coordinate.
 * `lon`: Longitude (required)
 * `k`: Data points (default 10)
 * `model`: Algorithm (default `idw`)
+* `Risk Rating`: 0-5
 
 **Example Response:**
 
@@ -142,25 +137,23 @@ Processes multiple coordinates in a single request.
 
 ## Future Scope
 
-1. **Family-Linked Ownership & Recovery Network**
-   SPORS will expand to support multi-user device management, allowing family members or trusted contacts to be added as verified co-owners. This enables secure shared access, recovery, and emergency overrides through Aadhaar or biometric consent, ensuring that devices remain traceable and recoverable even if the primary owner is unreachable.
+1. **Family-Linked Ownership & Recovery Network** — Introduce a hierarchical ownership structure with defined roles (primary owner, family members, trustees). Enables family members to assist with recovery, tracking, or emergency actions using verified consent.
+2. **OEM-Level Integration & System Embedding** — SPORS will evolve into a pre-installed service layer integrated directly into Android firmware by OEMs. This ensures system-level enforcement of registry validation and ownership checks.
+3. **SPORS-as-a-Service Platform (SaaS for Ecosystem Deployment)** — Offer SPORS as a modular cloud service for governments, carriers, and corporations with APIs for registry, analytics, BLE relaying, and AI scoring.
+4. **AI-Driven Predictive Intelligence Layer** — The AI component will evolve into a self-learning system powered by federated and contextual data. It will predict theft not just by location but also by behavioral patterns and real-time variables.
+5. **Global Registry & Marketplace Integration** — Expansion into a globally federated ownership verification network and integration with second-hand marketplaces and carriers to ensure device traceability and security worldwide.
 
-2. **OEM-Level Integration & System Embedding**
-   SPORS will evolve into a pre-installed service layer integrated directly into Android firmware by OEMs. This ensures every device sold comes SPORS-ready at the hardware and OS level — enabling activation lock, resale verification, and national registry checks to operate below user-level control.
+---
 
-3. **SPORS-as-a-Service Platform (SaaS for Ecosystem Deployment)**
-   The infrastructure will be offered as a modular service to governments, carriers, and enterprises, providing APIs for ownership verification, BLE tracking, AI-based theft prediction, and resale validation. This enables large-scale adoption across public and private sectors without requiring individual app deployment.
+## References
 
-4. **AI-Driven Predictive Intelligence Layer**
-   The AI component will evolve into a self-learning system powered by federated and contextual data. It will predict theft probability not just by geography but also by behavioral, temporal, and network patterns — creating an anticipatory layer capable of preventing theft before it occurs.
-
-5. **Global Registry & Marketplace Integration**
-   SPORS will expand into a globally federated ownership verification network. Integration with international device registries, online marketplaces, and mobile carriers will establish a universal verification standard — making unauthorized resale or reactivation impossible anywhere in the world.
+* PPT Presentation: [Download PPT](https://drive.google.com/file/d/15LEFRlbGmGSTd4i_hTvmL0RDZdtpEJCl/view?usp=sharing)
+* Android App Download: [Download APK](https://drive.google.com/file/d/1ekOxrTCPTzatHayMeTP_SwrHF6TO7xUo/view?usp=sharing)
 
 ---
 
 ## Summary
 
-SPORS is a foundational redefinition of mobile ownership and recovery — a **hardware-anchored, identity-verified, AI-enhanced ecosystem** designed to render phone theft obsolete.
+SPORS is a foundational redefinition of mobile ownership and recovery — a hardware-anchored, identity-verified, AI-enhanced ecosystem designed to render phone theft obsolete.
 
-By scaling through OEM partnerships, national integration, and AI-driven intelligence, SPORS evolves from an app into a **core security infrastructure for the Android ecosystem and beyond** — intelligent, distributed, and unbreakable.
+By scaling through OEM partnerships, national integration, and AI-driven intelligence, SPORS evolves from an app into a core security infrastructure for the Android ecosystem and beyond — intelligent, distributed, and unbreakable.
