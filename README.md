@@ -147,7 +147,6 @@ Processes multiple coordinates in a single request.
 
 ## References
 
-* PPT Presentation: [Download PPT](https://drive.google.com/file/d/15LEFRlbGmGSTd4i_hTvmL0RDZdtpEJCl/view?usp=sharing)
 * Android App Download: [Download APK](https://drive.google.com/file/d/1ekOxrTCPTzatHayMeTP_SwrHF6TO7xUo/view?usp=sharing)
 
 ---
